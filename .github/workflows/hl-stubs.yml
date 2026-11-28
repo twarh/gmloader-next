@@ -1,0 +1,19 @@
+name: hl-stubs
+on:
+  push:
+    branches: [dc-hl-stubs]
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out
+          for n in chroma discord; do
+            gcc -O2 -shared -fPIC -nostdlib -fno-stack-protector -Wl,-soname,$n.hdll -Wl,--hash-style=both -o out/$n.hdll $n.c
+            readelf -h -d --dyn-syms out/$n.hdll
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hl-stubs
+          path: out/*.hdll
